@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brújula — Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0F1C;
+    --bg-slide: #0E1424;
+    --surface: #161D30;
+    --surface-light: #1E2740;
+    --text: #EDF2F7;
+    --text-soft: #8B9BB8;
+    --text-muted: #546280;
+    --primary: #3B82F6;
+    --primary-glow: rgba(59,130,246,0.12);
+    --teal: #14B8A6;
+    --teal-glow: rgba(20,184,166,0.12);
+    --coral: #F97066;
+    --coral-glow: rgba(249,112,102,0.12);
+    --amber: #F59E0B;
+    --amber-glow: rgba(245,158,11,0.12);
+    --purple: #8B5CF6;
+    --font-display: 'Instrument Serif', serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    transform: translateX(50px);
+    transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--bg-slide);
+  }
+
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+  .slide.prev { opacity: 0; transform: translateX(-50px); }
+
+  .glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    filter: blur(130px);
+    z-index: -1;
+    opacity: 0.35;
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 14px;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 62px);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .title em { font-style: italic; color: var(--primary); }
+  .title .teal { color: var(--teal); }
+  .title .coral { color: var(--coral); }
+  .title .amber { color: var(--amber); }
+
+  .subtitle {
+    font-size: clamp(16px, 2vw, 22px);
+    color: var(--text-soft);
+    line-height: 1.5;
+    max-width: 680px;
+    font-weight: 300;
+  }
+
+  .hl { color: var(--primary); font-weight: 600; }
+  .hl-teal { color: var(--teal); font-weight: 600; }
+  .hl-coral { color: var(--coral); font-weight: 600; }
+  .hl-amber { color: var(--amber); font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px;
+    padding: 28px 24px;
+    transition: all 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(59,130,246,0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+
+  .card-icon { font-size: 30px; margin-bottom: 14px; display: block; }
+  .card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .card-text { font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+
+  .stat-block { text-align: center; padding: 24px 16px; }
+  .stat-huge {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-desc { font-size: 14px; color: var(--text-soft); }
+
+  .feature-list { list-style: none; margin-top: 16px; }
+  .feature-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 15px; line-height: 1.5; color: var(--text-soft);
+  }
+  .feature-list li:last-child { border: none; }
+  .fbullet {
+    width: 26px; height: 26px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+
+  .flow {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin-top: 44px;
+  }
+  .flow-step {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px; padding: 22px 24px; text-align: center;
+    min-width: 165px; transition: all 0.3s;
+  }
+  .flow-step:hover { border-color: rgba(59,130,246,0.2); transform: scale(1.03); }
+  .flow-icon { font-size: 26px; margin-bottom: 8px; }
+  .flow-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  .flow-desc { font-size: 11px; color: var(--text-soft); }
+  .flow-arrow { font-size: 22px; color: var(--primary); padding: 0 10px; flex-shrink: 0; }
+
+  .rev-table {
+    width: 100%; margin-top: 28px;
+    border-collapse: separate; border-spacing: 0 7px;
+  }
+  .rev-table th {
+    text-align: left; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 14px 6px;
+  }
+  .rev-table td {
+    padding: 14px; background: var(--surface);
+    font-size: 14px; font-weight: 500;
+  }
+  .rev-table tr td:first-child { border-radius: 10px 0 0 10px; }
+  .rev-table tr td:last-child { border-radius: 0 10px 10px 0; }
+
+  .timeline {
+    display: flex; margin-top: 36px; position: relative;
+  }
+  .timeline::before {
+    content: ''; position: absolute; top: 26px;
+    left: 40px; right: 40px; height: 2px;
+    background: var(--surface-light);
+  }
+  .tl-item { flex: 1; text-align: center; position: relative; }
+  .tl-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    margin: 20px auto 14px; position: relative; z-index: 2;
+  }
+  .tl-dot.active { background: var(--primary); box-shadow: 0 0 16px var(--primary-glow); }
+  .tl-dot.future { background: var(--surface-light); border: 2px solid var(--text-muted); }
+  .tl-phase { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .tl-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .tl-desc { font-size: 12px; color: var(--text-soft); line-height: 1.5; padding: 0 10px; }
+
+  .cta-container { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .cta-button {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--primary), #2563EB);
+    color: white; border: none; padding: 16px 36px;
+    border-radius: 50px; font-size: 17px; font-weight: 700;
+    font-family: var(--font-body); cursor: pointer;
+    margin-top: 28px; transition: all 0.3s;
+    box-shadow: 0 6px 28px rgba(59,130,246,0.3);
+  }
+  .cta-button:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(59,130,246,0.4); }
+  .contact-info { margin-top: 20px; font-size: 14px; color: var(--text-soft); }
+
+  .bar-chart {
+    display: flex; align-items: flex-end; gap: 14px;
+    height: 180px; margin-top: 28px; padding: 0 16px;
+  }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; max-width: 54px; border-radius: 7px 7px 3px 3px; position: relative; }
+  .bar-val { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .bar-lbl { margin-top: 8px; font-size: 11px; color: var(--text-soft); text-align: center; font-weight: 500; }
+
+  /* Pain points visual */
+  .pain-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px;
+  }
+  .pain-card {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 14px; padding: 22px 20px;
+    border-left: 3px solid var(--coral);
+  }
+  .pain-stat { font-family: var(--font-display); font-size: 32px; color: var(--coral); margin-bottom: 6px; }
+  .pain-text { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+
+  /* Logo */
+  .logo {
+    position: fixed; top: 24px; left: 32px; z-index: 100;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--primary), #2563EB);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: white;
+  }
+  .logo-text { font-family: var(--font-display); font-size: 19px; color: var(--text); }
+
+  /* Nav */
+  .nav-controls {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; z-index: 100;
+    background: rgba(14,20,36,0.88); backdrop-filter: blur(12px);
+    padding: 9px 18px; border-radius: 36px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08); background: var(--surface);
+    color: var(--text); font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-family: var(--font-body);
+  }
+  .nav-btn:hover { background: var(--primary); border-color: var(--primary); }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .nav-btn:disabled:hover { background: var(--surface); border-color: rgba(255,255,255,0.08); }
+  .slide-counter { font-size: 12px; font-weight: 600; color: var(--text-soft); min-width: 54px; text-align: center; }
+  .progress-dots { display: flex; gap: 5px; }
+  .pdot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--surface-light); transition: all 0.3s; cursor: pointer;
+  }
+  .pdot.active { background: var(--primary); width: 20px; border-radius: 4px; }
+
+  @media (max-width: 900px) {
+    .slide { padding: 36px 28px; }
+    .two-col { grid-template-columns: 1fr; gap: 28px; }
+    .three-col, .four-col { grid-template-columns: 1fr 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .timeline { flex-direction: column; gap: 16px; }
+    .timeline::before { display: none; }
+    .pain-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .slide { padding: 28px 18px; }
+    .four-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo">
+  <div class="logo-mark">🧭</div>
+  <div class="logo-text">Brújula</div>
+</div>
+
+<!-- ═══ 1: COVER ═══ -->
+<div class="slide active" id="s0">
+  <div class="glow" style="background:var(--primary);top:-180px;right:-80px;"></div>
+  <div class="glow" style="background:var(--teal);bottom:-200px;left:-100px;opacity:0.18;"></div>
+  <div class="label">Pitch Deck 2026</div>
+  <div class="title" style="font-size:clamp(40px,6vw,76px);">
+    Tu salud no debería<br>requerir <em>un traductor.</em>
+  </div>
+  <div class="subtitle">
+    Brújula es un asistente con IA que traduce el sistema de salud chileno a lenguaje humano. Te dice qué te cubre, cuánto pagas, y dónde ir — en segundos.
+  </div>
+</div>
+
+<!-- ═══ 2: PROBLEMA ═══ -->
+<div class="slide" id="s1">
+  <div class="glow" style="background:var(--coral);top:50%;left:-200px;transform:translateY(-50%);"></div>
+  <div class="label" style="color:var(--coral);">El problema</div>
+  <div class="title">El sistema de salud es un <em style="color:var(--coral);">laberinto</em></div>
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="pain-stat">78%</div>
+      <div class="pain-text">de los afiliados a Isapre <strong style="color:var(--text);font-weight:600;">no entienden su plan</strong> ni saben calcular su copago real.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-stat">$340K</div>
+      <div class="pain-text">gasto promedio anual <strong style="color:var(--text);font-weight:600;">que podría evitarse</strong> solo usando la red preferente correcta.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-stat">45 min</div>
+      <div class="pain-text">tiempo promedio para resolver una duda de cobertura llamando al <strong style="color:var(--text);font-weight:600;">call center de la Isapre</strong>.</div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-stat">87</div>
+      <div class="pain-text">patologías GES que <strong style="color:var(--text);font-weight:600;">la mayoría no conoce</strong> y dejan pasar coberturas gratuitas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 3: SOLUCIÓN ═══ -->
+<div class="slide" id="s2">
+  <div class="glow" style="background:var(--teal);bottom:-80px;right:-80px;"></div>
+  <div class="label" style="color:var(--teal);">La solución</div>
+  <div class="two-col">
+    <div>
+      <div class="title">Un <em class="teal" style="color:var(--teal);">GPS</em> para tu salud</div>
+      <div class="subtitle" style="font-size:16px;">
+        Brújula conecta tu plan de salud real con IA para darte respuestas instantáneas, personalizadas y en lenguaje simple.
+      </div>
+      <ul class="feature-list">
+        <li>
+          <span class="fbullet" style="background:var(--primary-glow);color:var(--primary);">💬</span>
+          <span><strong style="font-weight:600;color:var(--text);">Chat con IA.</strong> "Me duele la rodilla" → Te dice qué especialista, cuánto pagas con tu plan, y los 3 más cercanos.</span>
+        </li>
+        <li>
+          <span class="fbullet" style="background:var(--teal-glow);color:var(--teal);">💰</span>
+          <span><strong style="font-weight:600;color:var(--text);">Detector de ahorro.</strong> Te avisa cuando pagaste de más por no usar red preferente. Sugiere alternativas más baratas.</span>
+        </li>
+        <li>
+          <span class="fbullet" style="background:var(--coral-glow);color:var(--coral);">🔔</span>
+          <span><strong style="font-weight:600;color:var(--text);">Alertas preventivas.</strong> Exámenes GES pendientes, renovaciones, topes a punto de alcanzarse.</span>
+        </li>
+        <li>
+          <span class="fbullet" style="background:var(--amber-glow);color:var(--amber);">📊</span>
+          <span><strong style="font-weight:600;color:var(--text);">Dashboard de plan.</strong> Visualiza tu cobertura, gastos y beneficios de un vistazo.</span>
+        </li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="border-left:3px solid var(--primary);border-radius:0 14px 14px 0;">
+        <div class="card-title">Ejemplo real</div>
+        <div class="card-text">Rosario pregunta "¿cuánto me sale una resonancia de rodilla?" → Brújula responde: $185.000 valor total, tu plan cubre 70%, pagas <strong style="color:var(--primary);">$55.500 en red</strong> vs $129.500 fuera de red. Ahorro: $74.000.</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--teal);border-radius:0 14px 14px 0;">
+        <div class="card-title">Lo que hoy NO existe</div>
+        <div class="card-text">Ninguna app en Chile cruza tu plan específico + red de prestadores + precios reales + IA conversacional. Las Isapres tienen portales, pero son innavegables.</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--amber);border-radius:0 14px 14px 0;">
+        <div class="card-title">Impacto medible</div>
+        <div class="card-text">Estimamos un ahorro promedio de <strong style="color:var(--amber);">$28.000/mes</strong> por usuario solo optimizando la elección de prestadores y aprovechando GES.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 4: CÓMO FUNCIONA ═══ -->
+<div class="slide" id="s3">
+  <div class="glow" style="background:var(--primary);top:-120px;left:50%;transform:translateX(-50%);"></div>
+  <div class="label">Cómo funciona</div>
+  <div class="title">Simple como <em>mandar un mensaje</em></div>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-icon">📱</div>
+      <div class="flow-title">Conecta tu plan</div>
+      <div class="flow-desc">Selecciona tu Isapre y plan</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">💬</div>
+      <div class="flow-title">Pregunta</div>
+      <div class="flow-desc">Síntoma, duda o prestación</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">🤖</div>
+      <div class="flow-title">IA responde</div>
+      <div class="flow-desc">Cobertura, costo, prestadores</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-icon">✅</div>
+      <div class="flow-title">Agenda</div>
+      <div class="flow-desc">Con el mejor precio para ti</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 5: MERCADO ═══ -->
+<div class="slide" id="s4">
+  <div class="glow" style="background:var(--amber);top:0;right:-180px;"></div>
+  <div class="label" style="color:var(--amber);">Oportunidad de mercado</div>
+  <div class="title">Chile: <em class="amber" style="color:var(--amber);">el mercado perfecto</em></div>
+  <div class="four-col">
+    <div class="stat-block card">
+      <div class="stat-huge" style="color:var(--primary);">3.3M</div>
+      <div class="stat-desc">Afiliados a Isapres en Chile</div>
+    </div>
+    <div class="stat-block card">
+      <div class="stat-huge" style="color:var(--teal);">15.4M</div>
+      <div class="stat-desc">Afiliados a Fonasa</div>
+    </div>
+    <div class="stat-block card">
+      <div class="stat-huge" style="color:var(--coral);">$0</div>
+      <div class="stat-desc">Apps que cruzan plan + IA + precios</div>
+    </div>
+    <div class="stat-block card">
+      <div class="stat-huge" style="color:var(--amber);">$4.1B</div>
+      <div class="stat-desc">USD mercado Isapres anual</div>
+    </div>
+  </div>
+  <div style="margin-top:28px;text-align:center;">
+    <div class="subtitle" style="margin:0 auto;font-size:15px;">
+      TAM: <span class="hl">18.7M</span> afiliados · SAM Isapres: <span class="hl-teal">3.3M</span> · SOM Año 1: <span class="hl-amber">80K usuarios</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 6: COMPETENCIA ═══ -->
+<div class="slide" id="s5">
+  <div class="glow" style="background:var(--purple);bottom:-100px;left:-80px;"></div>
+  <div class="label" style="color:var(--purple);">Competencia</div>
+  <div class="title">Nadie hace <em>esto</em> en Chile</div>
+  <div class="three-col">
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <div class="card-title">Portales de Isapres</div>
+      <div class="card-text">Colmena, Cruz Blanca, Banmédica tienen portales web. Son <strong style="color:var(--text);font-weight:600;">difíciles de navegar</strong>, no tienen IA, y no comparan precios entre prestadores.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Apps de telemedicina</div>
+      <div class="card-text">Doctor App, Medicapp conectan con doctores. Pero <strong style="color:var(--text);font-weight:600;">no saben tu plan</strong>, no calculan copagos, no optimizan tu gasto.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">ChatGPT / Claude genérico</div>
+      <div class="card-text">Pueden responder preguntas de salud, pero <strong style="color:var(--text);font-weight:600;">no conocen tu plan</strong>, tu red preferente, ni los precios reales en Chile.</div>
+    </div>
+  </div>
+  <div style="margin-top:24px;text-align:center;">
+    <div class="subtitle" style="margin:0 auto;font-size:15px;">
+      <span class="hl">Brújula</span> = conocimiento de Isapre + datos de prestadores + IA conversacional. <span class="hl-teal">La intersección no existe hoy.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 7: MODELO DE NEGOCIO ═══ -->
+<div class="slide" id="s6">
+  <div class="glow" style="background:var(--primary);bottom:-80px;left:-80px;"></div>
+  <div class="label">Modelo de negocio</div>
+  <div class="title">Freemium + <em>B2B</em></div>
+  <table class="rev-table">
+    <thead>
+      <tr><th>Canal</th><th>Modelo</th><th>Precio</th><th>Target</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>🆓 Plan Gratis</td>
+        <td>5 consultas/mes al chat IA, cobertura básica</td>
+        <td style="color:var(--teal);">$0</td>
+        <td>Todos los usuarios</td>
+      </tr>
+      <tr>
+        <td>⭐ Plan Premium</td>
+        <td>Ilimitado, alertas proactivas, simulador, historial</td>
+        <td style="color:var(--primary);">$4.990/mes</td>
+        <td>Familias, usuarios frecuentes</td>
+      </tr>
+      <tr>
+        <td>🏥 API para Isapres</td>
+        <td>White-label del asistente IA para su propia app</td>
+        <td style="color:var(--amber);">UF 200-800/mes</td>
+        <td>Isapres y Fonasa</td>
+      </tr>
+      <tr>
+        <td>🏢 Beneficio empresa</td>
+        <td>Brújula como beneficio corporativo para empleados</td>
+        <td style="color:var(--purple);">$1.500/usuario/mes</td>
+        <td>Empresas +200 empleados</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══ 8: PROYECCIÓN ═══ -->
+<div class="slide" id="s7">
+  <div class="glow" style="background:var(--teal);top:-180px;right:0;"></div>
+  <div class="label" style="color:var(--teal);">Proyección</div>
+  <div class="title">De validación a <em class="teal" style="color:var(--teal);">escala</em></div>
+  <div class="bar-chart">
+    <div class="bar-group">
+      <div class="bar" style="height:10%;background:var(--primary);"><span class="bar-val" style="color:var(--primary);">3K</span></div>
+      <span class="bar-lbl">Q1 '26</span>
+    </div>
+    <div class="bar-group">
+      <div class="bar" style="height:20%;background:var(--primary);"><span class="bar-val" style="color:var(--primary);">12K</span></div>
+      <span class="bar-lbl">Q2 '26</span>
+    </div>
+    <div class="bar-group">
+      <div class="bar" style="height:35%;background:var(--primary);"><span class="bar-val" style="color:var(--primary);">35K</span></div>
+      <span class="bar-lbl">Q3 '26</span>
+    </div>
+    <div class="bar-group">
+      <div class="bar" style="height:50%;background:var(--primary);"><span class="bar-val" style="color:var(--primary);">80K</span></div>
+      <span class="bar-lbl">Q4 '26</span>
+    </div>
+    <div class="bar-group">
+      <div class="bar" style="height:72%;background:var(--teal);"><span class="bar-val" style="color:var(--teal);">200K</span></div>
+      <span class="bar-lbl">H1 '27</span>
+    </div>
+    <div class="bar-group">
+      <div class="bar" style="height:100%;background:var(--teal);"><span class="bar-val" style="color:var(--teal);">500K</span></div>
+      <span class="bar-lbl">H2 '27</span>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:20px;color:var(--text-soft);font-size:13px;">
+    Usuarios activos mensuales · Expansión a Fonasa en 2027
+  </div>
+</div>
+
+<!-- ═══ 9: ROADMAP ═══ -->
+<div class="slide" id="s8">
+  <div class="glow" style="background:var(--primary);bottom:0;left:50%;transform:translateX(-50%);"></div>
+  <div class="label">Roadmap</div>
+  <div class="title">De <em>idea</em> a <em>infraestructura</em></div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-phase" style="color:var(--primary);">Fase 1</div>
+      <div class="tl-dot active"></div>
+      <div class="tl-title">MVP Chat</div>
+      <div class="tl-desc">Bot WhatsApp con IA + datos de 3 Isapres. Piloto con 3K usuarios. Validar retención.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase" style="color:var(--teal);">Fase 2</div>
+      <div class="tl-dot active"></div>
+      <div class="tl-title">App + Premium</div>
+      <div class="tl-desc">App nativa, todas las Isapres, plan Premium, detector de ahorro, alertas GES.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase" style="color:var(--amber);">Fase 3</div>
+      <div class="tl-dot future"></div>
+      <div class="tl-title">B2B</div>
+      <div class="tl-desc">API white-label para Isapres. Beneficio corporativo. Partnership con prestadores.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase" style="color:var(--coral);">Fase 4</div>
+      <div class="tl-dot future"></div>
+      <div class="tl-title">Fonasa + LatAm</div>
+      <div class="tl-desc">Expandir a 15M de Fonasa. Replicar en Colombia (EPS), México (IMSS), Perú (EsSalud).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 10: EQUIPO ═══ -->
+<div class="slide" id="s9">
+  <div class="glow" style="background:var(--primary);top:50%;right:-180px;transform:translateY(-50%);"></div>
+  <div class="label">Equipo</div>
+  <div class="title">Conocimiento <em>desde adentro</em></div>
+  <div class="three-col">
+    <div class="card" style="text-align:center;border-top:3px solid var(--primary);">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#2563EB);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:white;">RG</div>
+      <div class="card-title">Rosario García</div>
+      <div class="card-text" style="color:var(--primary);font-weight:600;margin-bottom:6px;">CEO & Product</div>
+      <div class="card-text">Product Manager Digital en Isapre Colmena. Magíster en IA, UAI. Conoce el negocio de Isapres desde adentro: coberturas, redes, pain points reales.</div>
+    </div>
+    <div class="card" style="text-align:center;border-top:3px solid var(--teal);">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#0D9488);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:white;">AI</div>
+      <div class="card-title">CTO / AI Lead</div>
+      <div class="card-text" style="color:var(--teal);font-weight:600;margin-bottom:6px;">Cofundador técnico</div>
+      <div class="card-text">Ingeniero ML/NLP con experiencia en chatbots de salud, RAG systems y procesamiento de documentos regulatorios complejos.</div>
+    </div>
+    <div class="card" style="text-align:center;border-top:3px solid var(--amber);">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#D97706);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:white;">HC</div>
+      <div class="card-title">Health & Compliance</div>
+      <div class="card-text" style="color:var(--amber);font-weight:600;margin-bottom:6px;">Regulatorio</div>
+      <div class="card-text">Experto en regulación de Isapres, Superintendencia de Salud, normativa GES/CAEC y protección de datos de salud en Chile.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 11: VENTAJA FUNDADORA ═══ -->
+<div class="slide" id="s10">
+  <div class="glow" style="background:var(--primary);top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;opacity:0.2;"></div>
+  <div class="label">Ventaja competitiva</div>
+  <div class="title">Por qué <em>nosotros</em></div>
+  <div class="three-col">
+    <div class="card" style="border-top:3px solid var(--primary);">
+      <div class="card-icon">🏢</div>
+      <div class="card-title">Insider knowledge</div>
+      <div class="card-text">La CEO trabaja dentro de una Isapre. Conoce la lógica de coberturas, redes preferentes, y procesos internos que ningún equipo externo puede replicar sin años de inmersión.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal);">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">IA + dominio de salud</div>
+      <div class="card-text">No es un chatbot genérico. Es IA entrenada con datos reales de planes, aranceles de la Superintendencia, y lógica de copagos específica del sistema chileno.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber);">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Efecto de red</div>
+      <div class="card-text">Cada consulta mejora la IA. Cada usuario que reporta un precio real alimenta la base de datos. Más usuarios = mejores respuestas = más usuarios.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 12: CTA ═══ -->
+<div class="slide" id="s11">
+  <div class="glow" style="background:var(--primary);top:50%;left:50%;transform:translate(-50%,-50%);width:550px;height:550px;opacity:0.25;"></div>
+  <div class="cta-container">
+    <div class="label">Inversión</div>
+    <div class="title" style="text-align:center;">
+      Buscamos <em>$120M CLP</em><br>para cambiar cómo Chile<br>navega su salud
+    </div>
+    <div class="subtitle" style="text-align:center;max-width:560px;font-size:16px;">
+      Pre-seed para MVP, integración con 3 Isapres, y piloto con 80K usuarios. Destino: producto, data, y adquisición orgánica.
+    </div>
+    <button class="cta-button">Conversemos →</button>
+    <div class="contact-info">rosario@brujula.cl · Santiago, Chile</div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" onclick="prev()" disabled>‹</button>
+  <div class="progress-dots" id="dots"></div>
+  <span class="slide-counter" id="counter">1 / 12</span>
+  <button class="nav-btn" id="nextBtn" onclick="next()">›</button>
+</div>
+
+<script>
+  const total = 12;
+  let cur = 0;
+  const dotsEl = document.getElementById('dots');
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'pdot' + (i === 0 ? ' active' : '');
+    d.onclick = () => go(i);
+    dotsEl.appendChild(d);
+  }
+  function update() {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === cur) s.classList.add('active');
+      else if (i < cur) s.classList.add('prev');
+    });
+    document.querySelectorAll('.pdot').forEach((d, i) => d.classList.toggle('active', i === cur));
+    document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    document.getElementById('nextBtn').disabled = cur === total - 1;
+  }
+  function next() { if (cur < total - 1) { cur++; update(); } }
+  function prev() { if (cur > 0) { cur--; update(); } }
+  function go(n) { cur = n; update(); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const d = tx - e.changedTouches[0].clientX;
+    if (Math.abs(d) > 50) { d > 0 ? next() : prev(); }
+  });
+</script>
+
+</body>
+</html>
